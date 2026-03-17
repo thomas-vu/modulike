@@ -2,9 +2,9 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "WebApp",
-    short_name: "WebApp",
-    description: "WebAppDescription",
+    name: "Modi",
+    short_name: "Modi",
+    description: "AI document ingestion demo for insurance workflows.",
     start_url: "/",
     display: "standalone",
     background_color: "transparent",

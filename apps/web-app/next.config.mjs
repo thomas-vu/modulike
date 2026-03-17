@@ -43,6 +43,7 @@ const nextConfig = {
 
     // Enable experimental features
     config.experiments = {
+      ...config.experiments,
       asyncWebAssembly: true,
       layers: true,
     };
