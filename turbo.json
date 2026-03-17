@@ -5,9 +5,17 @@
     "AUTH_GOOGLE_ID",
     "AUTH_GOOGLE_SECRET",
     "AUTH_SECRET",
+    "Azure__Blob__ConnectionString",
+    "Azure__DocumentIntelligence__ApiKey",
+    "Azure__DocumentIntelligence__Endpoint",
+    "Azure__OpenAI__ApiKey",
+    "Azure__OpenAI__Endpoint",
+    "ConnectionStrings__Postgres",
+    "Features__UseDeterministicAi",
     "MONGODB_URI",
     "NEXTAUTH_URL",
-    "NEXT_PUBLIC_BACKEND_API_URL"
+    "NEXT_PUBLIC_BACKEND_API_URL",
+    "Storage__RootPath"
   ],
   "tasks": {
     "build": {
@@ -17,12 +25,13 @@
         "build/**",
         ".vercel/**",
         "dist/**",
+        "**/bin/**",
         ".next/**",
         "!.next/cache/**"
       ]
     },
     "test": {
-      "outputs": ["coverage/**"],
+      "outputs": [],
       "dependsOn": []
     },
     "lint": {
