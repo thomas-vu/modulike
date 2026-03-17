@@ -1,0 +1,10 @@
+{
+  "name": "api",
+  "private": true,
+  "scripts": {
+    "restore": "./scripts/with-dotnet-env.sh dotnet restore Modi.Api.sln",
+    "dev": "ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS='https://localhost:7051;http://localhost:5051' ./scripts/with-dotnet-env.sh dotnet watch --project src/Modi.Api run --no-restore",
+    "build": "./scripts/with-dotnet-env.sh dotnet build src/Modi.Api/Modi.Api.csproj --no-restore -v minimal /p:UseSharedCompilation=false",
+    "test": "./scripts/with-dotnet-env.sh dotnet test Modi.Api.sln --no-restore -v minimal"
+  }
+}
