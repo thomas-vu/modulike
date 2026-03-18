@@ -20,8 +20,6 @@ The current MVP is intentionally narrow and reliable:
 - ASP.NET Core 8 API
 - EF Core with PostgreSQL
 
-## What We Built
-
 The implemented flow mirrors the target Modular Solutions workflow:
 
 1. `Intake`
