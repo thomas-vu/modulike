@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="../build/Modi.Api.props" />
-</Project>

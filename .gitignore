@@ -28,6 +28,12 @@ certificates
 apps/web-app/public/sw.js
 apps/web-app/public/workbox-*.js
 
+# .NET build outputs
+apps/api/publish/
+**/bin/
+**/obj/
+*.zip
+
 # misc
 .DS_Store
 tsconfig.tsbuildinfo
