@@ -141,46 +141,66 @@ internal static class IngestionEndpoints
         IIngestionJobQueue ingestionJobQueue,
         CancellationToken cancellationToken)
     {
-        var job = await db.IngestionJobs
-            .Include(candidate => candidate.Document)
-            .Include(candidate => candidate.Events)
+        var currentJob = await db.IngestionJobs
+            .AsNoTracking()
+            .Select(candidate => new
+            {
+                candidate.Id,
+                candidate.Status,
+            })
             .FirstOrDefaultAsync(candidate => candidate.Id == jobId, cancellationToken);
 
-        if (job is null)
+        if (currentJob is null)
         {
             return Results.NotFound(new { message = $"Ingestion job {jobId} was not found." });
         }
 
-        if (!RetryableStatuses.Contains(job.Status))
+        if (!RetryableStatuses.Contains(currentJob.Status))
         {
             return Results.BadRequest(new { message = $"Only {string.Join(", ", RetryableStatuses)} jobs can be retried." });
         }
 
-        job.Status = IngestionJobStatus.Uploaded;
-        job.Classification = null;
-        job.ClassificationConfidence = null;
-        job.ClassificationReasoning = null;
-        job.OverallConfidence = 0.25d;
-        job.ExtractedText = null;
-        job.ExtractedFieldsJson = null;
-        job.ValidationIssuesJson = null;
-        job.KnowledgeMatchesJson = null;
-        job.SyncResultJson = null;
-        job.FailureReason = null;
-        job.ClientRecordId = null;
-        job.ActivityId = null;
-        job.QuoteSubmissionId = null;
-        job.UpdatedAt = DateTimeOffset.UtcNow;
-        job.Events.Add(new IngestionJobEvent
+        var retriedAt = DateTimeOffset.UtcNow;
+        var affectedRows = await db.IngestionJobs
+            .Where(candidate => candidate.Id == jobId)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(candidate => candidate.Status, IngestionJobStatus.Uploaded)
+                .SetProperty(candidate => candidate.Classification, candidate => null)
+                .SetProperty(candidate => candidate.ClassificationConfidence, candidate => null)
+                .SetProperty(candidate => candidate.ClassificationReasoning, candidate => null)
+                .SetProperty(candidate => candidate.OverallConfidence, 0.25d)
+                .SetProperty(candidate => candidate.ExtractedText, candidate => null)
+                .SetProperty(candidate => candidate.ExtractedFieldsJson, candidate => null)
+                .SetProperty(candidate => candidate.ValidationIssuesJson, candidate => null)
+                .SetProperty(candidate => candidate.KnowledgeMatchesJson, candidate => null)
+                .SetProperty(candidate => candidate.SyncResultJson, candidate => null)
+                .SetProperty(candidate => candidate.FailureReason, candidate => null)
+                .SetProperty(candidate => candidate.ClientRecordId, candidate => null)
+                .SetProperty(candidate => candidate.ActivityId, candidate => null)
+                .SetProperty(candidate => candidate.QuoteSubmissionId, candidate => null)
+                .SetProperty(candidate => candidate.UpdatedAt, retriedAt),
+                cancellationToken);
+
+        if (affectedRows == 0)
         {
-            IngestionJobId = job.Id,
+            return Results.NotFound(new { message = $"Ingestion job {jobId} was not found." });
+        }
+
+        db.IngestionJobEvents.Add(new IngestionJobEvent
+        {
+            IngestionJobId = jobId,
             Status = IngestionJobStatus.Uploaded,
             Notes = "Retry queued for deterministic reprocessing.",
-            OccurredAt = job.UpdatedAt,
+            OccurredAt = retriedAt,
         });
 
         await db.SaveChangesAsync(cancellationToken);
-        await ingestionJobQueue.QueueAsync(job.Id, cancellationToken);
+        await ingestionJobQueue.QueueAsync(jobId, cancellationToken);
+
+        var job = await db.IngestionJobs
+            .AsNoTracking()
+            .Include(candidate => candidate.Document)
+            .FirstAsync(candidate => candidate.Id == jobId, cancellationToken);
 
         return Results.Ok(IngestionJobMappings.ToSummaryDto(job));
     }
